@@ -15,12 +15,12 @@ public sealed class LogActionFilterConfig
     /// <summary>
     /// Gets or sets the names of arguments to exclude from the logs.
     /// </summary>
-    public IReadOnlyCollection<string> ExcludeArguments { get; set; } = new List<string>();
+    public IReadOnlyCollection<string> ExcludeArguments { get; set; } = [];
 
     /// <summary>
     /// Gets or sets the names of claims to include in the logs.
     /// </summary>
-    public IReadOnlyCollection<string> IncludeClaims { get; set; } = new List<string>();
+    public IReadOnlyCollection<string> IncludeClaims { get; set; } = [];
 
     /// <summary>
     /// Gets or sets a value indicating whether the request body data should be logged.

@@ -24,10 +24,10 @@ internal static class ObjectExtensions
 
         var method = type
 #pragma warning disable REFL009 // The referenced member is not known to exist.
-            .GetProperty("Key", BindingFlags.Public | BindingFlags.Instance)
+            .GetProperty("Key", BindingFlags.Public | BindingFlags.Instance)!
 #pragma warning restore REFL009 // The referenced member is not known to exist.
-            .GetGetMethod();
-        return method.Invoke(item, null).ToString();
+            .GetGetMethod()!;
+        return method.Invoke(item, null)?.ToString() ?? string.Empty;
     }
 
     /// <summary>
@@ -36,7 +36,7 @@ internal static class ObjectExtensions
     /// <param name="item">Item key within a dictionary.</param>
     /// <exception cref="InvalidCastException">Thrown when unable to cast type of item to a key value pair.</exception>
     /// <returns>Get object value from Dictionary based on item representing the key.</returns>
-    public static object GetDictionaryValue(this object item)
+    public static object? GetDictionaryValue(this object item)
     {
         var type = item.GetType();
         if (!type.IsKeyValuePair())
@@ -46,9 +46,9 @@ internal static class ObjectExtensions
 
         var method = type
 #pragma warning disable REFL009 // The referenced member is not known to exist.
-            .GetProperty("Value", BindingFlags.Public | BindingFlags.Instance)
+            .GetProperty("Value", BindingFlags.Public | BindingFlags.Instance)!
 #pragma warning restore REFL009 // The referenced member is not known to exist.
-            .GetGetMethod();
+            .GetGetMethod()!;
         return method.Invoke(item, null);
     }
 }

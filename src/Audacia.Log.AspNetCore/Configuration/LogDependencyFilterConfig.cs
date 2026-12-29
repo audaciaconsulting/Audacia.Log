@@ -15,7 +15,7 @@ public sealed class LogDependencyFilterConfig
     /// <summary>
     /// Gets or sets the names of arguments to exclude from the logs.
     /// </summary>
-    public IReadOnlyCollection<string> ExcludeArguments { get; set; } = new List<string>();
+    public IReadOnlyCollection<string> ExcludeArguments { get; set; } = [];
 
     /// <summary>
     /// Gets or sets a value indicating whether the HTTP dependencies should be captured and logged.
