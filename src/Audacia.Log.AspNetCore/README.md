@@ -1,225 +1,156 @@
 # Audacia.Log.AspNetCore
 
-Standardized logging configuration for Audacia ASP.NET Core Web projects using Application Insights.
+Standardised Application Insights configuration for ASP.NET Core applications, built on the Application Insights SDK 3.x (OpenTelemetry). Requires .NET 10.
 
-This is a standalone library (from v2.0.0 onwards) and is not dependent on Audacia.Log or Serilog. Please remove them from your web application when upgrading as going forwards the preferred approach is to use purely Application Insights and Microsoft logging abstractions.
+## Setup
 
-## Usage
-
-Copy the following json into your `appsettings.json` file. Configure the Instrumentation Key and  the QuickPulseApi Key to enable application insights for your app service.
-
- - For more information on Application Insights see, https://docs.microsoft.com/en-us/azure/azure-monitor/app/asp-net-core
- - For more information on QuickPulse Metrics see, https://docs.microsoft.com/en-us/azure/azure-monitor/app/live-stream#secure-the-control-channel
-
-The default logging providers are Debug, Console, EventLog, EventSource, ApplicationInsights. LogLevel on its own applies to all providers. Log levels can be altered by specifying the assembly name and log level for a logging provider.
+Add a connection string to `appsettings.json`, or set the `APPLICATIONINSIGHTS_CONNECTION_STRING` environment variable (which takes precedence):
 
 ```json
 {
   "ApplicationInsights": {
-    "ConnectionString": "",
-    "EnableAdaptiveSampling": false,
-    "QuickPulseApiKey": ""
-  },
+    "ConnectionString": ""
+  }
+}
+```
+
+Register in `Program.cs`:
+
+```csharp
+using Audacia.Log.AspNetCore.Extensions;
+
+builder.Services.ConfigureApplicationInsights(builder.Configuration);
+```
+
+The optional third parameter configures `ApplicationInsightsServiceOptions`, for example to authenticate with Microsoft Entra ID (requires `Azure.Identity`):
+
+```csharp
+builder.Services.ConfigureApplicationInsights(builder.Configuration, options => options.Credential = new DefaultAzureCredential());
+```
+
+If no connection string is found, a warning is logged and the application still starts.
+
+### Sampling
+
+The SDK samples traces at 5 per second by default. To change this, set `TracesPerSecond`, or set `SamplingRatio` (0–1) for fixed-rate sampling, in the `ApplicationInsights` section.
+
+### Live Metrics
+
+Live Metrics is enabled by default (`EnableQuickPulseMetricStream`). API key authentication is no longer supported; use Entra ID authentication (`Credential` above) to secure it.
+
+### Logging
+
+Use `ILogger`. Logs are sent to Application Insights as traces through the OpenTelemetry logger provider, so filter them using the `OpenTelemetry` provider alias:
+
+```json
+{
   "Logging": {
     "LogLevel": {
       "Default": "Information"
     },
-    "EventLog": {
-      "Default": "Warning"
-    },
-    "ApplicationInsights": {
-      "IncludeScopes": true,
+    "OpenTelemetry": {
       "LogLevel": {
-        "Default": "Information",
-        "Microsoft": "Warning",
-        "Microsoft.Hosting.Lifetime": "Warning",
-        "IdentityServer4": "Information",
-        "IdentityServer4.Validation.TokenValidator": "Warning"
+        "Microsoft": "Warning"
       }
     }
   }
 }
 ```
 
-To configure application insights and quick pulse metrics add the following code to your `Startup.cs`.
+If you use Serilog, configure it to write to the Microsoft logging providers (`writeToProviders: true`) rather than adding a separate Application Insights sink, to avoid duplicate telemetry.
+
+## Optional enrichment
+
+Each enrichment has a filter, which captures data during the action, and an extension method, which adds it to the request telemetry. Register both.
+
+| Data | Filter | Extension method | Telemetry properties |
+|---|---|---|---|
+| User ID, roles and included claims | `LogClaimsActionFilterAttribute` | `AddClaimsTelemetry()` | `UserId`, `UserRoles`, `UserClaims` |
+| Action arguments | `LogRequestBodyActionFilterAttribute` | `AddActionRequestBodyTelemetry()` | `Arguments` |
+| Response body | `LogResponseBodyActionFilterAttribute` | `AddActionResponseBodyTelemetry()` | `ResponseBody` |
 
 ```csharp
-using Audacia.Log.AspNetCore;
+using Audacia.Log.AspNetCore.Attributes;
+using Audacia.Log.AspNetCore.Extensions;
 
-public IConfiguration Configuration { get; set; }
+builder.Services
+    .ConfigureActionContentLogging(builder.Configuration)
+    .AddClaimsTelemetry()
+    .AddActionRequestBodyTelemetry()
+    .AddActionResponseBodyTelemetry();
 
-public void ConfigureServices(IServiceCollection services)
+builder.Services.AddControllers(options =>
 {
- services.ConfigureApplicationInsights(Configuration);
-}
+    options.Filters.Add<LogClaimsActionFilterAttribute>();
+    options.Filters.Add<LogRequestBodyActionFilterAttribute>();
+    options.Filters.Add<LogResponseBodyActionFilterAttribute>();
+});
 ```
 
-## Optional
-
-### ClaimsActionLogFilter
-This filter can be registered to include logs for any claims at the beginning and end of each Action Method. Register it like so:
+To log additional claim-derived values, pass a provider to `AddClaimsTelemetry`:
 
 ```csharp
-using Audacia.Log.AspNetCore;
-
-public IConfiguration Configuration { get; set; }
-
-public void ConfigureServices(IServiceCollection services)
-{
- services.ConfigureActionContentLogging(Configuration);
- services.AddClaimsTelemetry();
- services.AddControllers(x => x.Filters.Add<LogClaimsActionFilterAttribute>());
-}
+builder.Services.AddClaimsTelemetry(new CustomAdditionalClaimsTelemetryProvider(claims =>
+[
+    new ClaimsData { Type = "tenant", Data = claims.Single(claim => claim.Type == "tenant_id").Value }
+]));
 ```
 
-### Add optional CustomAdditionalClaimsTelemetryProvider
-AddClaimsTelemetry() is overloaded and if you want to pass in your own implementation of "CustomAdditionalClaimsTelemetryProvider" to select which properties you would like to pass on, do it like below:
+### HTTP dependency bodies
+
+Adds redacted request and response bodies (`RequestBody`, `ResponseBody`) to outgoing `HttpClient` dependency telemetry. Empty and non-JSON bodies are skipped.
 
 ```csharp
-services.AddClaimsTelemetry(new CustomAdditionalClaimsTelemetryProvider((user) => 
-{
-  return new List<(string Name, string Data)>
-  {
-    ("customproperty", user.Claims.Where(c => c.Type == "customproperty").Single().Value)
-  };
-}))
+builder.Services
+    .ConfigureDependencyBodyContentLogging(builder.Configuration)
+    .AddDependencyBodyTelemetry();
 ```
 
-### RequestBodyActionLogFilter
-This enrichment captures the arguments/ payload passed to an action method in an ASP.NET API endpoint. These arguments include query parameters, route values, form data, and complex objects (e.g., JSON payloads) passed in the request body.
+## Configuration
 
-Usage: By logging this data, you gain visibility into what input your API actions are receiving, allowing for better debugging, validation, and performance tuning. This also helps in diagnosing input-related errors or unexpected behavior when specific argument values are provided.
-
-Register it like so:
-
-```csharp
-using Audacia.Log.AspNetCore;
-
-public IConfiguration Configuration { get; set; }
-
-public void ConfigureServices(IServiceCollection services)
-{
-  services.ConfigureActionContentLogging(Configuration);
-  services.AddActionRequestBodyTelemetry();
-  services.AddControllers(x => x.Filters.Add<LogRequestBodyActionFilterAttribute>());
-}
-```
-
-### ResponseBodyActionLogFilter
-This enrichment captures the response body sent back from the API or function. It includes the full content returned to the client, which can be valuable for tracing issues related to responses, errors, or unexpected results.
-
-Usage: The response body data is useful for understanding what your API or function returned to a user or system, enabling the monitoring of output correctness and performance issues.
-
-Register it like so:
-
-```csharp
-using Audacia.Log.AspNetCore;
-
-public IConfiguration Configuration { get; set; }
-
-public void ConfigureServices(IServiceCollection services)
-{
-  services.ConfigureActionContentLogging(Configuration);
-  services.AddActionResponseBodyTelemetry();
-  services.AddControllers(x => x.Filters.Add<LogResponseBodyActionFilterAttribute>());
-}
-```
-
-### HttpDependencyBodyCaptureTelemetryInitializer
-To add enrichment fo the request body and response body of dependency HTTP requests.
-
-```csharp
-using Audacia.Log.AspNetCore;
-
-public IConfiguration Configuration { get; set; }
-
-public void ConfigureServices(IServiceCollection services)
-{
-  services.ConfigureDependencyBodyContentLogging(Configuration);
-  services.AddDependencyBodyTelemetry();
-}
-```
-
-#### Configure "sub" and "role" override
-
-To configure the overrides for "sub" and "role" add the `LogActionFilter` section to your `appsettings.json` file like below.
+Excluded names are case-insensitive and match any name containing them; for example, `password` also excludes `NewPassword`. Common sensitive names (such as `password`, `token` and `email`) are excluded by default.
 
 ```json
 {
- "LogActionFilter": {
-  "IdClaimType": "oid",
-  "RoleClaimType": "access"
- }
-}
-```
-
-#### Configure global request and response filtering for controller actions
-To globally configure the logging of actions you must add the `LogActionFilter` section to your `appsettings.json` file or equivalent.
-This will allow the redaction of specific parameters from the request and response body during action logs.
-This is case insensitive and will filter out parameters that contain the provided words.
-For example using "Password" as the value will filter; Password, password, NewPassword, ConfirmPassword, etc.
-
-```json
-{
- "LogActionFilter": {
-  "DisableBody": false,
-  "MaxDepth":  10,
-  "ExcludeArguments": [ "password", "token", "apikey" ],
-  "IncludeClaims": [ "client_id" ]
- }
-}
-```
-
-#### Configure global request and response body capture for dependency metrics
-To globally configure the logging of dependencies you must add the `LogDependencyFilter` section to your `appsettings.json` file or equivalent.
-This will allow for the refaction of specific parameters from the request and response body during dependency logs.
-This is case insensitive and will filter out parameters that contain the provided words.
-For example using "phonenumber" as the value will filter: PhoneNumber, MobilePhoneNumber, AlternativePhoneNumber, etc.
-
-```json
-{
- "LogDependencyFilter": {
+  "LogActionFilter": {
+    "IdClaimType": "sub",
+    "RoleClaimType": "role",
+    "DisableBodyContent": false,
+    "MaxDepth": 10,
+    "ExcludeArguments": [ "apikey" ],
+    "IncludeClaims": [ "client_id" ]
+  },
+  "LogDependencyFilter": {
     "DisableHttpTracking": false,
     "DisableHttpRequestBody": false,
     "DisableHttpResponseBody": false,
-    "MaxDepth":  10,
-    "ExcludeArguments": [ "password", "token", "apikey", "secret", "access_token", "refresh_token", "credential" ]
- }
+    "MaxDepth": 10,
+    "ExcludeArguments": [ "secret", "credential" ]
+  }
 }
 ```
 
-#### Filtering specific requests
-To filter specific requests the `LogFilterAttribute` can be used. 
-To prevent the body content of the web request from being recorded use the `DisableBodyContent` parameter.
-```c#
-using Audacia.Log.AspNetCore;
-...
+`IncludeClaims` matches on claim type, or on the user's name for backwards compatibility. `MaxDepth` defaults to 32 and limits how deeply bodies are logged.
+
+### Per action
+
+Use `LogFilterAttribute` to override the configuration for an action:
+
+```csharp
 [LogFilter(DisableBodyContent = true)]
-public IActionRequest SetPassword(...)
-{
-    ...
-}
+public IActionResult SetPassword(...)
+
+[LogFilter(ExcludeArguments = new[] { "password" }, MaxDepth = 3)]
+public IActionResult Login(string username, string password)
 ```
 
-If only a specific parameter needs to be excluded then that can also be done via the `ExcludeArguments` parameter. 
-This is case insensitive and will filter out parameters that contain the provided words.
-For example using "Password" as the value will filter; Password, password, NewPassword, ConfirmPassword, etc.
-```c#
-using Audacia.Log.AspNetCore;
-...
-[LogFilter(ExcludeArguments = new[] { "password" })]
-public IActionRequest SalesforceLogin(string username, string password)
-{
-    ...
-}
-```
+## Migrating from 4.x
 
-To limit the depth of the request that is logged you may use the `MaxDepth` parameter.
-This is intended to prevent attacks on APIs that allow for dynamic request depths.
-The default MaxDepth is 32.
-```c#
-using Audacia.Log.AspNetCore;
-...
-[LogFilter(MaxDepth = 3)]
-...
-```
+- **.NET 10** is required, and the Application Insights SDK is now 3.x. Read Microsoft's [migration guide](https://learn.microsoft.com/azure/azure-monitor/app/migrate-to-opentelemetry) for SDK-wide changes, such as telemetry schema differences.
+- **Removed:** the telemetry initialisers (use the extension methods above), `ApplicationInsights:QuickPulseApiKey`, `APPINSIGHTS_QUICKPULSEAUTHAPIKEY` and `EnableAdaptiveSampling`.
+- **Namespaces:** attributes moved to `Audacia.Log.AspNetCore.Attributes`, claims types to `.Claims`, `ServiceCollectionExtensions` to `.Extensions` and `TelemetryPropertyNames` to `.Constants`.
+- **`RedactionDictionary`** is now internal.
+- **Log levels** for Application Insights are now set under `Logging:OpenTelemetry`, not `Logging:ApplicationInsights`.
+- **Sampling** is rate-limited (5 traces/sec) by default; see [Sampling](#sampling).
+- **Enrichment** applies only to requests and dependencies collected automatically, not to manual `TelemetryClient.TrackRequest` or `TrackDependency` calls.
+- **HTTP dependency bodies** are now redacted.
