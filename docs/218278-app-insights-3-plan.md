@@ -22,13 +22,13 @@ All new projects:
 
 ## Phase 0 – Setup and baseline (on 2.x)
 
-- [ ] Delete `Audacia.Log` and `Audacia.Log.AspNet4` projects and remove them from the solution.
-- [ ] Remove them from `dependency-track.pipeline.yaml` (`audaciaLogProjectPaths`); add new projects as appropriate.
-- [ ] Add solution folders (virtual only; projects stay where they are on disk):
+- [x] Delete `Audacia.Log` and `Audacia.Log.AspNet4` projects and remove them from the solution.
+- [x] Remove them from `dependency-track.pipeline.yaml` (`audaciaLogProjectPaths`); add new projects as appropriate.
+- [x] Organise the repo: projects moved to `src/`, `tests/` and `testHarnesses/` (solution stays at the root), with matching solution folders; paths updated in projects, solution, pipelines and `.gitignore`. Test app files grouped into `Controllers`, `Requests`, `Authentication`, `Logging`, `Extensions`.
   - `Src`: `Audacia.Log.AspNetCore`
   - `Tests`: `Audacia.Log.AspNetCore.Tests`
   - `TestHarnesses`: `Audacia.Log.AspNetCore.TestApp`
-- [ ] Add `Audacia.Log.AspNetCore.TestApp` (`net10.0`, minimal ASP.NET Core API, controllers).
+- [x] Add `Audacia.Log.AspNetCore.TestApp` (`net10.0`, minimal ASP.NET Core API, controllers).
   - References `Audacia.Log.AspNetCore`; wires up every extension method.
   - Endpoints:
     - authenticated action with `sub`/`role` claims (fake auth handler)
@@ -38,9 +38,9 @@ All new projects:
     - action writing `ILogger` logs at each level, and one throwing an exception
     - action with `[LogFilter]` overrides
   - `public partial class Program` so tests can host it via `WebApplicationFactory`.
-  - Connection string in `appsettings.Development.json`, added manually while testing; never committed. Commit the file with an empty value and guard it with `.gitignore` or `git update-index --skip-worktree`.
-- [ ] Update `build.yaml` `excludePaths` to exclude the test harness as well as test projects.
-- [ ] Run the test app against a dev App Insights resource; save baseline KQL queries and results (requests, dependencies, traces, exceptions, `customDimensions`) to `docs/218278-baseline.md`.
+  - Connection string in `appsettings.Development.json`, added manually while testing; never committed. File is gitignored (not committed); port and Development environment are set in the app, as `launchSettings.json` is gitignored by repo convention.
+- [x] Update `build.yaml` `excludePaths` to exclude the test harness as well as test projects.
+- [ ] Run the test app against a dev App Insights resource; record results in `docs/218278-baseline.md` (queries prepared).
 
 ## Phase 1 – Upgrade `Audacia.Log.AspNetCore`
 
@@ -60,6 +60,8 @@ All new projects:
   - [ ] Skip App Insights registration when no connection string is configured, checking both `ApplicationInsights:ConnectionString` and `APPLICATIONINSIGHTS_CONNECTION_STRING`. Enrichment registrations must then be harmless no-ops.
   - [ ] Log a startup warning when App Insights is skipped (e.g. hosted service).
   - [ ] Fix `AddActionResponseBodyTelemetry` registering the request initialiser.
+  - [ ] Dependency body capture: skip empty bodies instead of parsing them as JSON (currently throws for requests without content).
+- [ ] `LogClaimsActionFilterAttribute`: match `IncludeClaims` on claim type **or** the current `claim.Subject.Name` (currently only the latter, so configured claim types never match), to avoid regressing anyone relying on it.
 
 ## Phase 2 – Tests
 
@@ -70,14 +72,14 @@ All new projects:
   - each `Add*Telemetry` registers the correct enrichment; combinations don't overwrite each other or an existing delegate
   - startup succeeds and logs a warning with no connection string; env var connection string is detected
 - [ ] Dummy connection string (`InstrumentationKey=00000000-0000-0000-0000-000000000000`) for tests that need App Insights registered. Disable offline storage; assert only against the in-memory exporter (no reliance on network calls).
-- [ ] Confirm the pipeline runs the test project.
+- [x] Confirm the pipeline runs the test project (template runs `**/*Tests/*.csproj`).
 
 ## Phase 3 – Documentation
 
 Update all documentation, at every level. Keep it concise: only what consumers need, no repetition.
 
 - [ ] Root `README.md`: remove `Audacia.Log` / `Audacia.Log.Net4` references and their changelog links; describe the single package and the test harness.
-- [ ] `Audacia.Log.AspNetCore/README.md`:
+- [ ] `src/Audacia.Log.AspNetCore/README.md`:
   - sample config: remove `QuickPulseApiKey`; connection string (no instrumentation key)
   - registration and the new options overload; Live Metrics via Entra auth (`Credential`)
   - remove the `HttpDependencyBodyCaptureTelemetryInitializer` section; document the extension methods instead
@@ -85,7 +87,7 @@ Update all documentation, at every level. Keep it concise: only what consumers n
   - logging: use `ILogger` (captured by the SDK); Serilog users should forward to providers; avoid duplicate pipelines
   - migration notes from 4.x: .NET 10 minimum, removed types and settings, telemetry schema/sampling changes
 - [ ] XML doc comments on changed/new public APIs.
-- [ ] Test harness: short README on running it and adding the connection string locally.
+- [x] Test harness: short README on running it and adding the connection string locally.
 
 ## Phase 4 – Verification
 

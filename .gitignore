@@ -328,3 +328,6 @@ ASALocalRun/
 # MFractors (Xamarin productivity tool) working folder 
 .mfractor/
 /Audacia.Log.sln.DotSettings
+
+# Test harness local settings (may contain connection strings)
+testHarnesses/Audacia.Log.AspNetCore.TestApp/appsettings.Development.json

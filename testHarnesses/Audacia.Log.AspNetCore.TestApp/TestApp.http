@@ -1,0 +1,33 @@
+@host = http://localhost:5080
+
+GET {{host}}/api/test/claims
+
+###
+POST {{host}}/api/test/request-body
+Content-Type: application/json
+
+{ "notes": "safe notes", "password": "secret", "email": "a@b.com", "address": { "city": "Leeds", "phoneNumber": "0700" } }
+
+###
+GET {{host}}/api/test/response-body
+
+###
+POST {{host}}/api/test/filtered/disabled
+Content-Type: application/json
+
+{ "notes": "should not be logged", "password": "secret" }
+
+###
+POST {{host}}/api/test/filtered/exclude
+Content-Type: application/json
+
+{ "notes": "should be redacted", "password": "secret" }
+
+###
+GET {{host}}/api/test/dependency
+
+###
+GET {{host}}/api/test/logs
+
+###
+GET {{host}}/api/test/exception

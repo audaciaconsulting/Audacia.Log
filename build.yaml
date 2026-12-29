@@ -25,12 +25,12 @@ stages:
           trustedSigningEndpoint: $(TrustedSigningEndpoint)
           trustedSigningAccount: $(TrustedSigningAccount)
           trustedSigningCertificateProfile: $(TrustedSigningCertificateProfile)
-          directory: $(Build.SourcesDirectory)/Audacia.Log.AspNetCore
+          directory: $(Build.SourcesDirectory)/src/Audacia.Log.AspNetCore
           fileToSignPattern: 'Audacia.Log.AspNetCore.dll'
           serviceConnection: 'Audacia Code Signing'
-          excludePaths: '*.Tests.csproj'
-          projects: 'Audacia.Log.AspNetCore/Audacia.Log.AspNetCore.csproj'
-          workingDirectory: 'Audacia.Log.AspNetCore'
+          excludePaths: '*.Tests.csproj,*.TestApp.csproj'
+          projects: 'src/Audacia.Log.AspNetCore/Audacia.Log.AspNetCore.csproj'
+          workingDirectory: 'src/Audacia.Log.AspNetCore'
 
   - stage: Stage_Release
     displayName: Release
