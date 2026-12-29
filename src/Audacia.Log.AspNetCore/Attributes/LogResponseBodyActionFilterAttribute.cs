@@ -67,10 +67,7 @@ public sealed class LogResponseBodyActionFilterAttribute : ActionFilterAttribute
 
         var httpContext = context.HttpContext;
 
-        if (httpContext != default)
-        {
-            Configure(GetControllerActionFilter(context!));
-        }
+        Configure(GetControllerActionFilter(context));
 
         if (DisableBodyContent)
         {
@@ -78,7 +75,7 @@ public sealed class LogResponseBodyActionFilterAttribute : ActionFilterAttribute
             return;
         }
 
-        if (context is { Result: ObjectResult objectResult } && httpContext is not null)
+        if (context.Result is ObjectResult objectResult)
         {
             ProcessResponse(objectResult, httpContext);
         }
@@ -121,7 +118,7 @@ public sealed class LogResponseBodyActionFilterAttribute : ActionFilterAttribute
 
         foreach (var item in config.ExcludeArguments ?? Enumerable.Empty<string>())
         {
-            if (ExcludedProperties.Contains(item, StringComparer.InvariantCultureIgnoreCase))
+            if (ExcludedProperties.Contains(item, StringComparer.OrdinalIgnoreCase))
             {
                 continue;
             }

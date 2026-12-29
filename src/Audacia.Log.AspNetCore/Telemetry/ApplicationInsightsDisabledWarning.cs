@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 namespace Audacia.Log.AspNetCore.Telemetry;
 
 /// <summary>
-/// Logs a warning at startup when Application Insights is not registered because no connection string is configured.
+/// Logs a warning at startup when telemetry is disabled because no connection string is configured.
 /// </summary>
 /// <param name="logger">Logger.</param>
 [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "Instantiated by dependency injection.")]

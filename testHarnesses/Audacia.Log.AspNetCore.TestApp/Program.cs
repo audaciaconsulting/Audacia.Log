@@ -14,8 +14,3 @@ app.UseAuthorization();
 app.MapControllers();
 
 await app.RunAsync().ConfigureAwait(false);
-
-/// <summary>
-/// Entry point; public so integration tests can host the app via <c>WebApplicationFactory</c>.
-/// </summary>
-public partial class Program;

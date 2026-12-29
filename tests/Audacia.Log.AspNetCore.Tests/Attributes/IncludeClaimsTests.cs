@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.Json;
 using Audacia.Log.AspNetCore.Configuration;
 using Audacia.Log.AspNetCore.Telemetry;
 using Microsoft.AspNetCore.Http;
@@ -21,29 +22,82 @@ public class IncludeClaimsTests
     public async Task IncludeClaims_MatchesOnClaimTypeAsync()
     {
         // Arrange
-        const string includeClaim = "client_id";
+        Claim[] claims = [new("name", "jane"), new("client_id", "test-client")];
 
         // Act
-        var claims = await GetLoggedClaimsAsync(includeClaim).ConfigureAwait(false);
+        var loggedClaims = await GetLoggedClaimsAsync("client_id", claims).ConfigureAwait(false);
 
         // Assert
-        Assert.That(claims, Is.EqualTo("{ \"client_id\": \"test-client\" }"));
+        Assert.That(loggedClaims, Is.EqualTo("""{"client_id":"test-client"}"""));
     }
 
     /// <summary>
-    /// Claims are included when the identity name matches, as in 4.x.
+    /// Claim types are matched case-insensitively.
     /// </summary>
     [Test]
-    public async Task IncludeClaims_MatchesOnIdentityNameForBackwardsCompatibilityAsync()
+    public async Task IncludeClaims_MatchesCaseInsensitivelyAsync()
     {
         // Arrange
-        const string includeClaim = "jane";
+        Claim[] claims = [new("client_id", "test-client")];
 
         // Act
-        var claims = await GetLoggedClaimsAsync(includeClaim).ConfigureAwait(false);
+        var loggedClaims = await GetLoggedClaimsAsync("CLIENT_ID", claims).ConfigureAwait(false);
 
         // Assert
-        Assert.That(claims, Does.Contain("\"jane\": \"test-client\""));
+        Assert.That(loggedClaims, Is.EqualTo("""{"client_id":"test-client"}"""));
+    }
+
+    /// <summary>
+    /// Repeated claims of an included type are combined into one value.
+    /// </summary>
+    [Test]
+    public async Task IncludeClaims_CombinesRepeatedClaimTypesAsync()
+    {
+        // Arrange
+        Claim[] claims = [new("aud", "api-one"), new("aud", "api-two")];
+
+        // Act
+        var loggedClaims = await GetLoggedClaimsAsync("aud", claims).ConfigureAwait(false);
+
+        // Assert
+        Assert.That(loggedClaims, Is.EqualTo("""{"aud":"api-one, api-two"}"""));
+    }
+
+    /// <summary>
+    /// Claim values are JSON-encoded, so they cannot add properties.
+    /// </summary>
+    [Test]
+    public async Task IncludeClaims_EncodesClaimValuesAsync()
+    {
+        // Arrange
+        const string maliciousValue = "x\", \"UserId\": \"admin\\";
+        Claim[] claims = [new("client_id", maliciousValue)];
+
+        // Act
+        var loggedClaims = await GetLoggedClaimsAsync("client_id", claims).ConfigureAwait(false);
+
+        // Assert
+        using var document = JsonDocument.Parse(loggedClaims!);
+        using var enumerator = document.RootElement.EnumerateObject();
+        var properties = enumerator.ToList();
+        Assert.That(properties, Has.Count.EqualTo(1));
+        Assert.That(properties[0].Value.GetString(), Is.EqualTo(maliciousValue));
+    }
+
+    /// <summary>
+    /// The user's name no longer matches, so their claims are not all logged under it.
+    /// </summary>
+    [Test]
+    public async Task IncludeClaims_DoesNotMatchOnIdentityNameAsync()
+    {
+        // Arrange
+        Claim[] claims = [new("name", "jane"), new("client_id", "test-client")];
+
+        // Act
+        var loggedClaims = await GetLoggedClaimsAsync("jane", claims).ConfigureAwait(false);
+
+        // Assert
+        Assert.That(loggedClaims, Is.Null);
     }
 
     /// <summary>
@@ -53,25 +107,21 @@ public class IncludeClaimsTests
     public async Task IncludeClaims_NoMatch_LogsNoClaimsAsync()
     {
         // Arrange
-        const string includeClaim = "unknown";
+        Claim[] claims = [new("client_id", "test-client")];
 
         // Act
-        var claims = await GetLoggedClaimsAsync(includeClaim).ConfigureAwait(false);
+        var loggedClaims = await GetLoggedClaimsAsync("unknown", claims).ConfigureAwait(false);
 
         // Assert
-        Assert.That(claims, Is.Null);
+        Assert.That(loggedClaims, Is.Null);
     }
 
-    private static async Task<object?> GetLoggedClaimsAsync(string includeClaim)
+    private static async Task<string?> GetLoggedClaimsAsync(string includeClaim, Claim[] claims)
     {
         var config = Options.Create(new LogActionFilterConfig { IncludeClaims = [includeClaim] });
         var filter = new LogClaimsActionFilterAttribute(config);
 
-        var identity = new ClaimsIdentity(
-            [new Claim("name", "jane"), new Claim("client_id", "test-client")],
-            "TestAuthType",
-            "name",
-            "role");
+        var identity = new ClaimsIdentity(claims, "TestAuthType", "name", "role");
         var httpContext = new DefaultHttpContext { User = new ClaimsPrincipal(identity) };
         var context = new ActionExecutingContext(
             new ActionContext(httpContext, new RouteData(), new ActionDescriptor { FilterDescriptors = [] }, new ModelStateDictionary()),
@@ -83,6 +133,6 @@ public class IncludeClaimsTests
             context,
             () => Task.FromResult(new ActionExecutedContext(context, [], Mock.Of<Controller>()))).ConfigureAwait(false);
 
-        return httpContext.Items.TryGetValue(HttpContextItemKeys.ActionClaims, out var claims) ? claims : null;
+        return httpContext.Items.TryGetValue(HttpContextItemKeys.ActionClaims, out var loggedClaims) ? loggedClaims as string : null;
     }
 }

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
@@ -51,7 +52,7 @@ internal sealed class DependencyTelemetryEnricher
         }
 
         _excludeProperties.AddRange(_config.ExcludeArguments
-            .Where(argument => !_excludeProperties.Contains(argument, System.StringComparer.OrdinalIgnoreCase)));
+            .Where(argument => !_excludeProperties.Contains(argument, StringComparer.OrdinalIgnoreCase)));
     }
 
     /// <summary>

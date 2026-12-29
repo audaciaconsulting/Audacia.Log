@@ -4,6 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Security.Claims;
 using System.Security.Principal;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Audacia.Log.AspNetCore.Configuration;
 using Audacia.Log.AspNetCore.Telemetry;
@@ -21,7 +22,7 @@ namespace Audacia.Log.AspNetCore.Attributes;
 public sealed class LogClaimsActionFilterAttribute : ActionFilterAttribute
 {
     /// <summary>Gets the names of claims to include in the logs. If empty, no claims are included.</summary>
-    public ICollection<string> IncludeClaims { get; } = new HashSet<string>();
+    public ICollection<string> IncludeClaims { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Gets the names of arguments to exclude from the logs.</summary>
     public ICollection<string> ExcludeArguments { get; } =
@@ -62,16 +63,11 @@ public sealed class LogClaimsActionFilterAttribute : ActionFilterAttribute
 
         var httpContext = context.HttpContext;
 
-        if (httpContext != default)
-        {
-            Configure(GetControllerActionFilter(context!));
+        Configure(GetControllerActionFilter(context));
 
-            AddUserInfo(httpContext.User, httpContext);
+        AddUserInfo(httpContext.User, httpContext);
 
-            AddClaims(
-                httpContext.User,
-                httpContext);
-        }
+        AddClaims(httpContext.User, httpContext);
 
         return base.OnActionExecutionAsync(context, next);
     }
@@ -117,31 +113,19 @@ public sealed class LogClaimsActionFilterAttribute : ActionFilterAttribute
             return;
         }
 
-        // Match on claim type, or on the identity name for backwards compatibility.
+        // Repeated claim types are combined, as with roles.
         var claims = identity.Claims
-            .Select(claim => (Claim: claim, Key: GetIncludedClaimKey(claim)))
-            .Where(match => match.Key != null)
-            .Select(match => $"\"{match.Key}\": \"{match.Claim.Value}\"")
-            .ToArray();
+            .Where(claim => IncludeClaims.Contains(claim.Type))
+            .GroupBy(claim => claim.Type, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(
+                group => group.Key,
+                group => string.Join(", ", group.Select(claim => claim.Value)),
+                StringComparer.OrdinalIgnoreCase);
 
-        if (claims.Any())
+        if (claims.Count > 0)
         {
-            httpContext.Items.Add(
-                HttpContextItemKeys.ActionClaims,
-                $"{{ {string.Join(", ", claims)} }}");
+            httpContext.Items.Add(HttpContextItemKeys.ActionClaims, JsonSerializer.Serialize(claims));
         }
-    }
-
-    private string? GetIncludedClaimKey(Claim claim)
-    {
-        if (IncludeClaims.Contains(claim.Type))
-        {
-            return claim.Type;
-        }
-
-        var identityName = claim.Subject?.Name;
-
-        return identityName != null && IncludeClaims.Contains(identityName) ? identityName : null;
     }
 
     private void Configure(LogActionFilterConfig? config)
@@ -164,7 +148,7 @@ public sealed class LogClaimsActionFilterAttribute : ActionFilterAttribute
     {
         foreach (var item in config.ExcludeArguments ?? Enumerable.Empty<string>())
         {
-            if (ExcludeArguments.Contains(item, StringComparer.InvariantCultureIgnoreCase))
+            if (ExcludeArguments.Contains(item, StringComparer.OrdinalIgnoreCase))
             {
                 continue;
             }
@@ -177,11 +161,6 @@ public sealed class LogClaimsActionFilterAttribute : ActionFilterAttribute
     {
         foreach (var item in config.IncludeClaims ?? Enumerable.Empty<string>())
         {
-            if (IncludeClaims.Contains(item, StringComparer.InvariantCultureIgnoreCase))
-            {
-                continue;
-            }
-
             IncludeClaims.Add(item);
         }
     }

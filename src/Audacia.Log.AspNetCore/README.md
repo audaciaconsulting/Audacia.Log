@@ -28,7 +28,7 @@ The optional third parameter configures `ApplicationInsightsServiceOptions`, for
 builder.Services.ConfigureApplicationInsights(builder.Configuration, options => options.Credential = new DefaultAzureCredential());
 ```
 
-If no connection string is found, a warning is logged and the application still starts.
+If no connection string is found, telemetry is disabled: a `TelemetryClient` that sends nothing is registered, a warning is logged and the application still starts.
 
 ### Sampling
 
@@ -130,7 +130,7 @@ Excluded names are case-insensitive and match any name containing them; for exam
 }
 ```
 
-`IncludeClaims` matches on claim type, or on the user's name for backwards compatibility. `MaxDepth` defaults to 32 and limits how deeply bodies are logged.
+`IncludeClaims` matches on claim type, case-insensitively; repeated claims are combined. `MaxDepth` defaults to 32 and limits how deeply bodies are logged.
 
 ### Per action
 
@@ -154,3 +154,5 @@ public IActionResult Login(string username, string password)
 - **Sampling** is rate-limited (5 traces/sec) by default; see [Sampling](#sampling).
 - **Enrichment** applies only to requests and dependencies collected automatically, not to manual `TelemetryClient.TrackRequest` or `TrackDependency` calls.
 - **HTTP dependency bodies** are now redacted.
+- **`IncludeClaims`** matches on claim type only. 4.x matched the user's name, which logged all of the user's claims.
+- **Telemetry values** (`UserClaims`, `Arguments`, `ResponseBody`) are now compact, correctly encoded JSON.

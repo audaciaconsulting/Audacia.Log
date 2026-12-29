@@ -65,14 +65,11 @@ public sealed class LogRequestBodyActionFilterAttribute : ActionFilterAttribute
 
         var httpContext = context.HttpContext;
 
-        if (httpContext != default)
-        {
-            Configure(GetControllerActionFilter(context!));
-        }
+        Configure(GetControllerActionFilter(context));
 
-        if (httpContext?.HasFormData() == true)
+        if (httpContext.HasFormData())
         {
-            AddBodyContent(context!, httpContext);
+            AddBodyContent(context, httpContext);
         }
 
         return base.OnActionExecutionAsync(context, next);
@@ -98,7 +95,7 @@ public sealed class LogRequestBodyActionFilterAttribute : ActionFilterAttribute
 
         foreach (var item in config.ExcludeArguments ?? Enumerable.Empty<string>())
         {
-            if (ExcludeArguments.Contains(item, StringComparer.InvariantCultureIgnoreCase))
+            if (ExcludeArguments.Contains(item, StringComparer.OrdinalIgnoreCase))
             {
                 continue;
             }

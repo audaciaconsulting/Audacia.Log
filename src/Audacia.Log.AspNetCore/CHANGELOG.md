@@ -17,7 +17,7 @@ Breaking release; see the README's "Migrating from 4.x" section.
 ### Added
 
 - Optional `configureOptions` parameter on `ConfigureApplicationInsights`, e.g. for Entra ID authentication.
-- When no connection string is configured, Application Insights is skipped and a warning is logged, instead of failing.
+- When no connection string is configured, telemetry is disabled (a `TelemetryClient` that sends nothing is registered) and a warning is logged, instead of failing.
 
 ### Removed
 
@@ -30,7 +30,9 @@ Breaking release; see the README's "Migrating from 4.x" section.
 - HTTP dependency request and response bodies are now redacted.
 - Empty and non-JSON dependency bodies are skipped instead of throwing.
 - `AddActionResponseBodyTelemetry` now enables response body enrichment (it previously registered request body enrichment).
-- `IncludeClaims` now matches on claim type, as well as the user's name.
+- `IncludeClaims` matches on claim type, case-insensitively, instead of the user's name, which logged all of the user's claims.
+- Claim values and redacted values are JSON-encoded, so they can no longer inject properties. Values are now compact JSON.
+- The `configureOptions` callback passed to `ConfigureApplicationInsights` is called once.
 
 ## 4.1.5 - 2026-11-23
 

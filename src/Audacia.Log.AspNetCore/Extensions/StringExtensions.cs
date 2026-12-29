@@ -17,7 +17,7 @@ internal static class StringExtensions
     /// <returns>true if the string partially matches.</returns>
     private static bool ContainsStringCaseInsensitive(this string source, string expected)
     {
-        return source.IndexOf(expected, StringComparison.InvariantCultureIgnoreCase) >= 0;
+        return source.IndexOf(expected, StringComparison.OrdinalIgnoreCase) >= 0;
     }
 
     /// <summary>

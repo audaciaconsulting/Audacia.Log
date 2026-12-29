@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
+using System.IO;
 using System.Reflection;
 using System.Text;
+using System.Text.Json;
 using Audacia.CodeAnalysis.Analyzers.Helpers.MethodLength;
 using Audacia.CodeAnalysis.Analyzers.Helpers.ParameterCount;
 using Audacia.Log.AspNetCore.Extensions;
@@ -52,12 +52,18 @@ internal sealed class RedactionDictionary : Dictionary<string, object>
     }
 
     /// <summary>
-    /// Converts dictionary content as a json object string.
+    /// Converts dictionary content to a JSON object string, writing values as strings.
     /// </summary>
-    /// <returns>Returns dictionary content as a json object string.</returns>
+    /// <returns>Returns dictionary content as a JSON object string.</returns>
     public override string ToString()
     {
-        return AppendDictionary(new StringBuilder(), this).ToString();
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream))
+        {
+            WriteValue(writer, this);
+        }
+
+        return Encoding.UTF8.GetString(stream.ToArray());
     }
 
     [MaxMethodLength(13, Justification = "Method is concise and splitting out would not improve readability.")]
@@ -178,93 +184,42 @@ internal sealed class RedactionDictionary : Dictionary<string, object>
         }
     }
 
-    [MaxMethodLength(15, Justification = "String builder appends grouped for readability.")]
-    private static StringBuilder AppendDictionary(
-        StringBuilder builder,
-        IDictionary<string, object> dictionary)
+    private static void WriteValue(Utf8JsonWriter writer, object value)
     {
-        builder.Append("{");
-
-        var lastIndex = dictionary.Count - 1;
-        for (var index = 0; index < dictionary.Count; index++)
+        switch (value)
         {
-            var entry = dictionary.ElementAt(index);
-
-            builder.AppendFormat(CultureInfo.InvariantCulture, " \"{0}\": ", entry.Key);
-
-            if (entry.Value is Dictionary<string, object> nestedObject)
-            {
-                AppendDictionary(builder, nestedObject);
-            }
-            else if (entry.Value is ValueCollection list)
-            {
-                AppendValueCollection(builder, list);
-            }
-            else
-            {
-                AppendValue(builder, entry.Value.ToString() ?? string.Empty);
-            }
-
-            if (index < lastIndex)
-            {
-                builder.Append(",");
-            }
-            else
-            {
-                builder.Append(" ");
-            }
+            case Dictionary<string, object> dictionary:
+                WriteObject(writer, dictionary);
+                break;
+            case ValueCollection list:
+                WriteArray(writer, list);
+                break;
+            default:
+                writer.WriteStringValue(value.ToString());
+                break;
         }
-
-        builder.Append("}");
-
-        return builder;
     }
 
-    private static void AppendValue(
-        StringBuilder builder,
-        string value)
+    private static void WriteObject(Utf8JsonWriter writer, Dictionary<string, object> dictionary)
     {
-        // Escape double quotes before writing to value
-        builder.AppendFormat(CultureInfo.InvariantCulture, "\"{0}\"", value.Replace("\"", "\\\"", StringComparison.Ordinal));
-    }
-
-    [MaxMethodLength(14, Justification = "String builder appends grouped for readability.")]
-    private static void AppendValueCollection(
-        StringBuilder builder,
-        ValueCollection valueCollection)
-    {
-        builder.Append("[");
-
-        var lastIndex = valueCollection.Count - 1;
-        for (var index = 0; index < valueCollection.Count; index++)
+        writer.WriteStartObject();
+        foreach (var (key, item) in dictionary)
         {
-            builder.Append(" ");
-
-            var value = valueCollection.ElementAt(index);
-
-            if (value is Dictionary<string, object> dictionary)
-            {
-                AppendDictionary(builder, dictionary);
-            }
-            else if (value is ValueCollection list)
-            {
-                AppendValueCollection(builder, list);
-            }
-            else
-            {
-                AppendValue(builder, value.ToString() ?? string.Empty);
-            }
-
-            if (index < lastIndex)
-            {
-                builder.Append(",");
-            }
-            else
-            {
-                builder.Append(" ");
-            }
+            writer.WritePropertyName(key);
+            WriteValue(writer, item);
         }
 
-        builder.Append("]");
+        writer.WriteEndObject();
+    }
+
+    private static void WriteArray(Utf8JsonWriter writer, ValueCollection list)
+    {
+        writer.WriteStartArray();
+        foreach (var item in list)
+        {
+            WriteValue(writer, item);
+        }
+
+        writer.WriteEndArray();
     }
 }

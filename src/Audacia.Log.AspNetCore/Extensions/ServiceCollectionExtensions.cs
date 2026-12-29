@@ -1,11 +1,15 @@
 using System;
+using System.Linq;
 using Audacia.Log.AspNetCore.Attributes;
 using Audacia.Log.AspNetCore.Claims;
 using Audacia.Log.AspNetCore.Configuration;
 using Audacia.Log.AspNetCore.Telemetry;
+using Microsoft.ApplicationInsights;
 using Microsoft.ApplicationInsights.AspNetCore.Extensions;
+using Microsoft.ApplicationInsights.Extensibility;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Audacia.Log.AspNetCore.Extensions;
 
@@ -16,13 +20,17 @@ public static class ServiceCollectionExtensions
 
     private const string ConnectionStringConfigurationKey = "ApplicationInsights:ConnectionString";
 
+    private const string ApplicationInsightsSection = "ApplicationInsights";
+
+    private const string ApplicationVersionConfigurationKey = "version";
+
     /// <summary>
     /// Configures Application Insights using the <c>ApplicationInsights</c> configuration section, then the optional <paramref name="configureOptions"/>.
-    /// When no connection string is configured, Application Insights is not registered and a warning is logged at startup.
+    /// When no connection string is configured, a <see cref="TelemetryClient"/> that sends nothing is registered instead and a warning is logged at startup.
     /// </summary>
     /// <param name="services">Service collection.</param>
     /// <param name="configuration">Configuration.</param>
-    /// <param name="configureOptions">Optionally configures Application Insights options.</param>
+    /// <param name="configureOptions">Optionally configures Application Insights options. Called once.</param>
     /// <exception cref="ArgumentNullException"><paramref name="services"/> or <paramref name="configuration"/> is <see langword="null"/>.</exception>
     /// <returns>The service collection.</returns>
     public static IServiceCollection ConfigureApplicationInsights(
@@ -33,15 +41,15 @@ public static class ServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
 
-        if (!HasConnectionString(configuration, configureOptions))
+        var options = CreateOptions(configuration);
+        configureOptions?.Invoke(options);
+
+        if (string.IsNullOrWhiteSpace(options.ConnectionString))
         {
-            services.AddHostedService<ApplicationInsightsDisabledWarning>();
-            return services;
+            return AddDisabledTelemetry(services);
         }
 
-        return configureOptions == null
-            ? services.AddApplicationInsightsTelemetry()
-            : services.AddApplicationInsightsTelemetry(configureOptions);
+        return services.AddApplicationInsightsTelemetry(options);
     }
 
     /// <summary>
@@ -160,27 +168,40 @@ public static class ServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Determines if there is a connection string available from the configuration providers.
+    /// Binds options from configuration as the SDK does, because the SDK copies every property from this instance onto its own options.
     /// </summary>
-    private static bool HasConnectionString(
-        IConfiguration configuration,
-        Action<ApplicationInsightsServiceOptions>? configureOptions)
+    private static ApplicationInsightsServiceOptions CreateOptions(IConfiguration configuration)
     {
-        if (!string.IsNullOrWhiteSpace(configuration[ConnectionStringEnvironmentVariable]) ||
-            !string.IsNullOrWhiteSpace(configuration[ConnectionStringConfigurationKey]) ||
-            !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(ConnectionStringEnvironmentVariable)))
-        {
-            return true;
-        }
-
-        if (configureOptions == null)
-        {
-            return false;
-        }
-
         var options = new ApplicationInsightsServiceOptions();
-        configureOptions(options);
+        configuration.GetSection(ApplicationInsightsSection).Bind(options);
 
-        return !string.IsNullOrWhiteSpace(options.ConnectionString);
+        var connectionString = new[]
+        {
+            configuration[ConnectionStringEnvironmentVariable],
+            configuration[ConnectionStringConfigurationKey],
+            Environment.GetEnvironmentVariable(ConnectionStringEnvironmentVariable)
+        }.FirstOrDefault(value => !string.IsNullOrWhiteSpace(value));
+
+        if (connectionString != null)
+        {
+            options.ConnectionString = connectionString;
+        }
+
+        var version = configuration[ApplicationVersionConfigurationKey];
+        if (!string.IsNullOrWhiteSpace(version))
+        {
+            options.ApplicationVersion = version;
+        }
+
+        return options;
+    }
+
+    private static IServiceCollection AddDisabledTelemetry(IServiceCollection services)
+    {
+        services.TryAddSingleton(_ => new TelemetryConfiguration { DisableTelemetry = true });
+        services.TryAddSingleton(provider => new TelemetryClient(provider.GetRequiredService<TelemetryConfiguration>()));
+        services.AddHostedService<ApplicationInsightsDisabledWarning>();
+
+        return services;
     }
 }
