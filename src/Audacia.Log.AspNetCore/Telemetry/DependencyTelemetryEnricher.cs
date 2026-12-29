@@ -4,6 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Net.Http;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Audacia.Log.AspNetCore.Configuration;
 using Audacia.Log.AspNetCore.Constants;
 using Audacia.Log.AspNetCore.Redaction;
@@ -88,37 +89,38 @@ internal sealed class DependencyTelemetryEnricher
 
         if (TryRedact(body, out var redactedBody))
         {
-            activity.SetTag(tagName, JsonSerializer.Serialize(redactedBody));
+            activity.SetTag(tagName, redactedBody);
         }
     }
 
-    private bool TryRedact(string body, [NotNullWhen(true)] out RedactionDictionary? redactedBody)
+    private bool TryRedact(string body, [NotNullWhen(true)] out string? redactedBody)
     {
         redactedBody = null;
 
         // Empty or non-JSON bodies are not captured.
-        if (string.IsNullOrWhiteSpace(body) || !TryDeserialize(body, out var bodyObject))
+        if (string.IsNullOrWhiteSpace(body) || !TryParse(body, out var bodyNode))
         {
             return false;
         }
 
-        var bodyDictionary = new Dictionary<string, object?> { { "Value", bodyObject } };
-        redactedBody = new RedactionDictionary(bodyDictionary, _maxDepth, _excludeProperties);
+        // Wrapped in "Value" to keep the 4.x tag format.
+        var redacted = new JsonObject { ["Value"] = JsonRedactor.Redact(bodyNode, _maxDepth, _excludeProperties) };
+        redactedBody = redacted.ToJsonString();
 
         return true;
     }
 
-    private static bool TryDeserialize(string body, [NotNullWhen(true)] out object? bodyObject)
+    private static bool TryParse(string body, [NotNullWhen(true)] out JsonNode? bodyNode)
     {
         try
         {
-            bodyObject = JsonSerializer.Deserialize<object>(body);
+            bodyNode = JsonNode.Parse(body);
         }
         catch (JsonException)
         {
-            bodyObject = null;
+            bodyNode = null;
         }
 
-        return bodyObject != null;
+        return bodyNode != null;
     }
 }

@@ -10,7 +10,7 @@ using Microsoft.Extensions.Options;
 using Moq;
 using ClaimTypes = Audacia.Log.AspNetCore.Claims.ClaimTypes;
 
-namespace Audacia.Log.AspNetCore.Tests;
+namespace Audacia.Log.AspNetCore.Tests.Attributes;
 
 public class LogClaimsActionFilterAttributeTests
 {
@@ -18,9 +18,13 @@ public class LogClaimsActionFilterAttributeTests
 
     private readonly string _role = "admin";
 
+    /// <summary>
+    /// Default claim types populate the user ID and roles.
+    /// </summary>
     [Test]
     public async Task WhenUsingLogClaimsActionFilterItAddsUserIdAndRoleToHttpContextItemsAsync()
     {
+        // Arrange
         IOptions<LogActionFilterConfig> config = Options.Create(new LogActionFilterConfig());
 
         var filterAttribute = new LogClaimsActionFilterAttribute(config);
@@ -35,8 +39,10 @@ public class LogClaimsActionFilterAttributeTests
 
         Assert.That(context.HttpContext.Items, Has.Count.EqualTo(0));
 
+        // Act
         await filterAttribute.OnActionExecutionAsync(context, NextAsync);
 
+        // Assert
         Assert.That(context.HttpContext.Items, Has.Count.EqualTo(2));
 
         Assert.That(context.HttpContext.Items.Single(pair => pair.Key.ToString() == "ActionUserId").Value?.ToString() == _userId, Is.EqualTo(true));
@@ -44,9 +50,13 @@ public class LogClaimsActionFilterAttributeTests
         Assert.That(context.HttpContext.Items.Single(pair => pair.Key.ToString() == "ActionUserRoles").Value?.ToString() == _role, Is.EqualTo(true));
     }
 
+    /// <summary>
+    /// Configured claim types override the defaults.
+    /// </summary>
     [Test]
     public async Task WhenUsingLogClaimsActionFilterYouCanOverrideUserIdAndRoleTypeAsync()
     {
+        // Arrange
         IOptions<LogActionFilterConfig> config = Options.Create(new LogActionFilterConfig()
         {
             IdClaimType = "oid",
@@ -57,8 +67,10 @@ public class LogClaimsActionFilterAttributeTests
 
         var context = GetExecutingContext("oid", "access");
 
+        // Act
         await filterAttribute.OnActionExecutionAsync(context, NextAsync);
 
+        // Assert
         Assert.That(context.HttpContext.Items.Single(keyValuePair => keyValuePair.Key.ToString() == "ActionUserId").Value?.ToString() == _userId, Is.EqualTo(true));
 
         Assert.That(context.HttpContext.Items.Single(keyValuePair => keyValuePair.Key.ToString() == "ActionUserRoles").Value?.ToString() == _role, Is.EqualTo(true));

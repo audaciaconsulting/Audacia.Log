@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -8,7 +8,7 @@ using Moq;
 using Audacia.Log.AspNetCore.Configuration;
 using Microsoft.Extensions.Options;
 
-namespace Audacia.Log.AspNetCore.Tests;
+namespace Audacia.Log.AspNetCore.Tests.Attributes;
 
 public class LogRequestBodyActionFilterAttributeTests
 {
@@ -16,9 +16,13 @@ public class LogRequestBodyActionFilterAttributeTests
 
     private readonly Tuple<string, string> _requestId = new("requestId", "0");
 
+    /// <summary>
+    /// Action arguments are stored for the request telemetry.
+    /// </summary>
     [Test]
     public async Task WhenUsingLogRequestBodyActionFilterItAddsActionArgumentsToContextItemsAsync()
     {
+        // Arrange
         IOptions<LogActionFilterConfig> config = Options.Create(
             new LogActionFilterConfig()
             {
@@ -33,8 +37,10 @@ public class LogRequestBodyActionFilterAttributeTests
 
         Assert.That(context.HttpContext.Items, Has.Count.EqualTo(0));
 
+        // Act
         await filterAttribute.OnActionExecutionAsync(context, NextAsync);
 
+        // Assert
         var actionArgs = (RedactionDictionary)context.HttpContext.Items
             .Single(keyValuePair => keyValuePair.Key.ToString() == "ActionArguments").Value!;
 
@@ -57,9 +63,13 @@ public class LogRequestBodyActionFilterAttributeTests
         }
     }
 
+    /// <summary>
+    /// A null <see cref="LogFilterAttribute.ExcludeArguments"/> is handled.
+    /// </summary>
     [Test]
     public async Task WhenUsingLogRequestBodyActionFilter_NoExcludeArgumentsExistOnLogFilterAttribute_DoesNotThrowNullReferenceExceptionAsync()
     {
+        // Arrange
         IOptions<LogActionFilterConfig> config = Options.Create(
             new LogActionFilterConfig()
             {
@@ -89,8 +99,10 @@ public class LogRequestBodyActionFilterAttributeTests
 
         Assert.That(context.HttpContext.Items, Has.Count.EqualTo(0));
 
+        // Act
         await filterAttribute.OnActionExecutionAsync(context, NextAsync);
 
+        // Assert
         var actionArgs = (RedactionDictionary)context.HttpContext.Items
             .Single(keyValuePair => keyValuePair.Key.ToString() == "ActionArguments").Value!;
 

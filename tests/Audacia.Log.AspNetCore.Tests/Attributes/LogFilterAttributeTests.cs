@@ -1,17 +1,15 @@
-﻿namespace Audacia.Log.AspNetCore.Tests;
+﻿namespace Audacia.Log.AspNetCore.Tests.Attributes;
 
 public class LogFilterAttributeTests
 {
+    /// <summary>
+    /// Array properties use types allowed as attribute arguments.
+    /// </summary>
     [Test]
     public void LogFilterAttribute_ExcludeArgumentsAndIncludeClaims_MustBeValidAttributeParameterType()
     {
+        // Arrange
         var attributeType = typeof(LogFilterAttribute);
-
-        var excludeArgumentsProperty = attributeType.GetProperty(nameof(LogFilterAttribute.ExcludeArguments));
-        var includeClaimsProperty = attributeType.GetProperty(nameof(LogFilterAttribute.IncludeClaims));
-
-        Assert.That(excludeArgumentsProperty, Is.Not.Null);
-        Assert.That(includeClaimsProperty, Is.Not.Null);
 
         Type[] validAttributeParameterTypes =
         [
@@ -22,6 +20,14 @@ public class LogFilterAttributeTests
             typeof(Enum),
             typeof(string[])
         ];
+
+        // Act
+        var excludeArgumentsProperty = attributeType.GetProperty(nameof(LogFilterAttribute.ExcludeArguments));
+        var includeClaimsProperty = attributeType.GetProperty(nameof(LogFilterAttribute.IncludeClaims));
+
+        // Assert
+        Assert.That(excludeArgumentsProperty, Is.Not.Null);
+        Assert.That(includeClaimsProperty, Is.Not.Null);
 
         Assert.That(
             excludeArgumentsProperty.PropertyType,
