@@ -1,7 +1,9 @@
+using Audacia.Log.AspNetCore.TestApp.Logging;
+using Audacia.Log.AspNetCore.TestApp.Requests;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Audacia.Log.AspNetCore.TestApp;
+namespace Audacia.Log.AspNetCore.TestApp.Controllers;
 
 /// <summary>
 /// One endpoint per telemetry feature of <c>Audacia.Log.AspNetCore</c>.

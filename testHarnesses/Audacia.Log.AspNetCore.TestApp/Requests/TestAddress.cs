@@ -1,4 +1,4 @@
-namespace Audacia.Log.AspNetCore.TestApp;
+namespace Audacia.Log.AspNetCore.TestApp.Requests;
 
 /// <summary>
 /// Nested payload object.

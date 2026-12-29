@@ -1,4 +1,4 @@
-namespace Audacia.Log.AspNetCore.TestApp;
+namespace Audacia.Log.AspNetCore.TestApp.Requests;
 
 /// <summary>
 /// Request payload containing a mix of safe and redactable fields.

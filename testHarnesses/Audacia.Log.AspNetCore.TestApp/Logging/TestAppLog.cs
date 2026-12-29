@@ -1,4 +1,4 @@
-namespace Audacia.Log.AspNetCore.TestApp;
+namespace Audacia.Log.AspNetCore.TestApp.Logging;
 
 /// <summary>
 /// Source-generated log messages, one per level.

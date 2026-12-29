@@ -1,6 +1,8 @@
+using Audacia.Log.AspNetCore.TestApp.Authentication;
+using Audacia.Log.AspNetCore.TestApp.Controllers;
 using Microsoft.AspNetCore.Authentication;
 
-namespace Audacia.Log.AspNetCore.TestApp;
+namespace Audacia.Log.AspNetCore.TestApp.Extensions;
 
 /// <summary>
 /// Service registration for the test app.

@@ -3,7 +3,7 @@ using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Options;
 
-namespace Audacia.Log.AspNetCore.TestApp;
+namespace Audacia.Log.AspNetCore.TestApp.Authentication;
 
 /// <summary>
 /// Authenticates every request as a fixed test user with <c>sub</c>, <c>role</c> and <c>client_id</c> claims.

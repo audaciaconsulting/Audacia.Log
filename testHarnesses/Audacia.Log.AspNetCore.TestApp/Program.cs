@@ -1,4 +1,4 @@
-using Audacia.Log.AspNetCore.TestApp;
+using Audacia.Log.AspNetCore.TestApp.Extensions;
 
 // Default to Development so appsettings.Development.json is loaded without launch settings.
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions
