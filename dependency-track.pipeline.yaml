@@ -36,10 +36,9 @@ variables:
   # Project paths and settings
   - name: audaciaLogProjectPaths
     value: |
-      $(System.DefaultWorkingDirectory)/Audacia.Log/Audacia.Log.csproj
-      $(System.DefaultWorkingDirectory)/Audacia.Log.AspNet4/Audacia.Log.AspNet4.csproj
-      $(System.DefaultWorkingDirectory)/Audacia.Log.AspNetCore/Audacia.Log.AspNetCore.csproj
-      $(System.DefaultWorkingDirectory)/Audacia.Log.AspNetCore.Tests/Audacia.Log.AspNetCore.Tests.csproj
+      $(System.DefaultWorkingDirectory)/src/Audacia.Log.AspNetCore/Audacia.Log.AspNetCore.csproj
+      $(System.DefaultWorkingDirectory)/tests/Audacia.Log.AspNetCore.Tests/Audacia.Log.AspNetCore.Tests.csproj
+      $(System.DefaultWorkingDirectory)/testHarnesses/Audacia.Log.AspNetCore.TestApp/Audacia.Log.AspNetCore.TestApp.csproj
 
   - name: artifactName
     value: 'sbom-files'

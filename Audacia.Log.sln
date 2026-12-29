@@ -3,12 +3,6 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.10.35013.160
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Audacia.Log", "Audacia.Log\Audacia.Log.csproj", "{D9274A98-3F2E-4EFD-8050-F6C95C144D73}"
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Audacia.Log.AspNetCore", "Audacia.Log.AspNetCore\Audacia.Log.AspNetCore.csproj", "{4D38A980-41A0-4E9D-B01A-74E214156679}"
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Audacia.Log.AspNet4", "Audacia.Log.AspNet4\Audacia.Log.AspNet4.csproj", "{7E55694A-7FE2-4E88-A0C2-132AF27F31BE}"
-EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{A51E1C35-5B0C-46A5-BE5E-A4C7D67DA5DA}"
 	ProjectSection(SolutionItems) = preProject
 		.gitignore = .gitignore
@@ -18,33 +12,72 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		.editorconfig = .editorconfig
 	EndProjectSection
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Audacia.Log.AspNetCore.Tests", "Audacia.Log.AspNetCore.Tests\Audacia.Log.AspNetCore.Tests.csproj", "{AC8A888E-E142-46B0-B34F-88F7142F7180}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Src", "Src", "{827E0CD3-B72D-47B6-A68D-7590B98EB39B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Audacia.Log.AspNetCore", "src\Audacia.Log.AspNetCore\Audacia.Log.AspNetCore.csproj", "{68D7C71C-214B-431E-A078-868FD40D4D36}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Audacia.Log.AspNetCore.Tests", "tests\Audacia.Log.AspNetCore.Tests\Audacia.Log.AspNetCore.Tests.csproj", "{08516D24-C05C-4D4B-8547-FBE333ECF81F}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "TestHarnesses", "TestHarnesses", "{730E8C71-6994-0222-B360-75016F526171}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Audacia.Log.AspNetCore.TestApp", "testHarnesses\Audacia.Log.AspNetCore.TestApp\Audacia.Log.AspNetCore.TestApp.csproj", "{F25DA369-53D4-4CBD-88BC-CBFEA2BFB879}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
+		Debug|x64 = Debug|x64
+		Debug|x86 = Debug|x86
 		Release|Any CPU = Release|Any CPU
+		Release|x64 = Release|x64
+		Release|x86 = Release|x86
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{D9274A98-3F2E-4EFD-8050-F6C95C144D73}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{D9274A98-3F2E-4EFD-8050-F6C95C144D73}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{D9274A98-3F2E-4EFD-8050-F6C95C144D73}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{D9274A98-3F2E-4EFD-8050-F6C95C144D73}.Release|Any CPU.Build.0 = Release|Any CPU
-		{4D38A980-41A0-4E9D-B01A-74E214156679}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{4D38A980-41A0-4E9D-B01A-74E214156679}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{4D38A980-41A0-4E9D-B01A-74E214156679}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{4D38A980-41A0-4E9D-B01A-74E214156679}.Release|Any CPU.Build.0 = Release|Any CPU
-		{7E55694A-7FE2-4E88-A0C2-132AF27F31BE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{7E55694A-7FE2-4E88-A0C2-132AF27F31BE}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{7E55694A-7FE2-4E88-A0C2-132AF27F31BE}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{7E55694A-7FE2-4E88-A0C2-132AF27F31BE}.Release|Any CPU.Build.0 = Release|Any CPU
-		{AC8A888E-E142-46B0-B34F-88F7142F7180}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{AC8A888E-E142-46B0-B34F-88F7142F7180}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{AC8A888E-E142-46B0-B34F-88F7142F7180}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{AC8A888E-E142-46B0-B34F-88F7142F7180}.Release|Any CPU.Build.0 = Release|Any CPU
+		{68D7C71C-214B-431E-A078-868FD40D4D36}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{68D7C71C-214B-431E-A078-868FD40D4D36}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{68D7C71C-214B-431E-A078-868FD40D4D36}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{68D7C71C-214B-431E-A078-868FD40D4D36}.Debug|x64.Build.0 = Debug|Any CPU
+		{68D7C71C-214B-431E-A078-868FD40D4D36}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{68D7C71C-214B-431E-A078-868FD40D4D36}.Debug|x86.Build.0 = Debug|Any CPU
+		{68D7C71C-214B-431E-A078-868FD40D4D36}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{68D7C71C-214B-431E-A078-868FD40D4D36}.Release|Any CPU.Build.0 = Release|Any CPU
+		{68D7C71C-214B-431E-A078-868FD40D4D36}.Release|x64.ActiveCfg = Release|Any CPU
+		{68D7C71C-214B-431E-A078-868FD40D4D36}.Release|x64.Build.0 = Release|Any CPU
+		{68D7C71C-214B-431E-A078-868FD40D4D36}.Release|x86.ActiveCfg = Release|Any CPU
+		{68D7C71C-214B-431E-A078-868FD40D4D36}.Release|x86.Build.0 = Release|Any CPU
+		{08516D24-C05C-4D4B-8547-FBE333ECF81F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{08516D24-C05C-4D4B-8547-FBE333ECF81F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{08516D24-C05C-4D4B-8547-FBE333ECF81F}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{08516D24-C05C-4D4B-8547-FBE333ECF81F}.Debug|x64.Build.0 = Debug|Any CPU
+		{08516D24-C05C-4D4B-8547-FBE333ECF81F}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{08516D24-C05C-4D4B-8547-FBE333ECF81F}.Debug|x86.Build.0 = Debug|Any CPU
+		{08516D24-C05C-4D4B-8547-FBE333ECF81F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{08516D24-C05C-4D4B-8547-FBE333ECF81F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{08516D24-C05C-4D4B-8547-FBE333ECF81F}.Release|x64.ActiveCfg = Release|Any CPU
+		{08516D24-C05C-4D4B-8547-FBE333ECF81F}.Release|x64.Build.0 = Release|Any CPU
+		{08516D24-C05C-4D4B-8547-FBE333ECF81F}.Release|x86.ActiveCfg = Release|Any CPU
+		{08516D24-C05C-4D4B-8547-FBE333ECF81F}.Release|x86.Build.0 = Release|Any CPU
+		{F25DA369-53D4-4CBD-88BC-CBFEA2BFB879}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F25DA369-53D4-4CBD-88BC-CBFEA2BFB879}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F25DA369-53D4-4CBD-88BC-CBFEA2BFB879}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{F25DA369-53D4-4CBD-88BC-CBFEA2BFB879}.Debug|x64.Build.0 = Debug|Any CPU
+		{F25DA369-53D4-4CBD-88BC-CBFEA2BFB879}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{F25DA369-53D4-4CBD-88BC-CBFEA2BFB879}.Debug|x86.Build.0 = Debug|Any CPU
+		{F25DA369-53D4-4CBD-88BC-CBFEA2BFB879}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F25DA369-53D4-4CBD-88BC-CBFEA2BFB879}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F25DA369-53D4-4CBD-88BC-CBFEA2BFB879}.Release|x64.ActiveCfg = Release|Any CPU
+		{F25DA369-53D4-4CBD-88BC-CBFEA2BFB879}.Release|x64.Build.0 = Release|Any CPU
+		{F25DA369-53D4-4CBD-88BC-CBFEA2BFB879}.Release|x86.ActiveCfg = Release|Any CPU
+		{F25DA369-53D4-4CBD-88BC-CBFEA2BFB879}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{68D7C71C-214B-431E-A078-868FD40D4D36} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{08516D24-C05C-4D4B-8547-FBE333ECF81F} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{F25DA369-53D4-4CBD-88BC-CBFEA2BFB879} = {730E8C71-6994-0222-B360-75016F526171}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E66D05B4-24AB-467C-B903-C3FE03447AA7}
