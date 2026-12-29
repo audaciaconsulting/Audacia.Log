@@ -36,7 +36,7 @@ public class LogRequestBodyActionFilterAttributeTests
         await filterAttribute.OnActionExecutionAsync(context, NextAsync);
 
         var actionArgs = (RedactionDictionary)context.HttpContext.Items
-            .Single(keyValuePair => keyValuePair.Key.ToString() == "ActionArguments").Value;
+            .Single(keyValuePair => keyValuePair.Key.ToString() == "ActionArguments").Value!;
 
         Assert.That(actionArgs, Has.Count.EqualTo(2));
         Assert.That(
@@ -92,7 +92,7 @@ public class LogRequestBodyActionFilterAttributeTests
         await filterAttribute.OnActionExecutionAsync(context, NextAsync);
 
         var actionArgs = (RedactionDictionary)context.HttpContext.Items
-            .Single(keyValuePair => keyValuePair.Key.ToString() == "ActionArguments").Value;
+            .Single(keyValuePair => keyValuePair.Key.ToString() == "ActionArguments").Value!;
 
         Assert.That(actionArgs, Has.Count.EqualTo(2));
         Assert.That(
@@ -132,7 +132,7 @@ public class LogRequestBodyActionFilterAttributeTests
                 actionDescriptor: actionDescriptor,
                 modelState: modelState),
             filterMetadata,
-            new Dictionary<string, object>()
+            new Dictionary<string, object?>()
                 { { _returnUrl.Item1, _returnUrl.Item2 }, { _requestId.Item1, _requestId.Item2 } },
             new Mock<Controller>().Object);
     }

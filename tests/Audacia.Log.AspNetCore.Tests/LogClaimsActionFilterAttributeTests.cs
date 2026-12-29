@@ -38,9 +38,9 @@ public class LogClaimsActionFilterAttributeTests
 
         Assert.That(context.HttpContext.Items, Has.Count.EqualTo(2));
 
-        Assert.That(context.HttpContext.Items.Single(pair => pair.Key.ToString() == "ActionUserId").Value.ToString() == _userId, Is.EqualTo(true));
+        Assert.That(context.HttpContext.Items.Single(pair => pair.Key.ToString() == "ActionUserId").Value?.ToString() == _userId, Is.EqualTo(true));
 
-        Assert.That(context.HttpContext.Items.Single(pair => pair.Key.ToString() == "ActionUserRoles").Value.ToString() == _role, Is.EqualTo(true));
+        Assert.That(context.HttpContext.Items.Single(pair => pair.Key.ToString() == "ActionUserRoles").Value?.ToString() == _role, Is.EqualTo(true));
     }
 
     [Test]
@@ -58,9 +58,9 @@ public class LogClaimsActionFilterAttributeTests
 
         await filterAttribute.OnActionExecutionAsync(context, NextAsync);
 
-        Assert.That(context.HttpContext.Items.Single(keyValuePair => keyValuePair.Key.ToString() == "ActionUserId").Value.ToString() == _userId, Is.EqualTo(true));
+        Assert.That(context.HttpContext.Items.Single(keyValuePair => keyValuePair.Key.ToString() == "ActionUserId").Value?.ToString() == _userId, Is.EqualTo(true));
 
-        Assert.That(context.HttpContext.Items.Single(keyValuePair => keyValuePair.Key.ToString() == "ActionUserRoles").Value.ToString() == _role, Is.EqualTo(true));
+        Assert.That(context.HttpContext.Items.Single(keyValuePair => keyValuePair.Key.ToString() == "ActionUserRoles").Value?.ToString() == _role, Is.EqualTo(true));
 
         Task<ActionExecutedContext> NextAsync()
         {
@@ -95,7 +95,7 @@ public class LogClaimsActionFilterAttributeTests
                    actionDescriptor: new ActionDescriptor() { FilterDescriptors = [] },
                    modelState: modelState),
             [],
-            new Dictionary<string, object>(),
+            new Dictionary<string, object?>(),
             new Mock<Controller>().Object);
     }
 }
