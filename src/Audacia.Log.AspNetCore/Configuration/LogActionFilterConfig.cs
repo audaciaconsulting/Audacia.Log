@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using Audacia.Log.AspNetCore.Attributes;
+using Audacia.Log.AspNetCore.Claims;
 
 namespace Audacia.Log.AspNetCore.Configuration;
 
