@@ -1,4 +1,4 @@
-namespace Audacia.Log.AspNetCore;
+namespace Audacia.Log.AspNetCore.Constants;
 
 /// <summary>
 /// Names of the custom properties added to telemetry.

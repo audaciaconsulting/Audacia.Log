@@ -1,3 +1,4 @@
+using Audacia.Log.AspNetCore.Attributes;
 using Audacia.Log.AspNetCore.TestApp.Logging;
 using Audacia.Log.AspNetCore.TestApp.Requests;
 using Microsoft.AspNetCore.Authorization;

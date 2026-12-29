@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Options;
 using Moq;
+using ClaimTypes = Audacia.Log.AspNetCore.Claims.ClaimTypes;
 
 namespace Audacia.Log.AspNetCore.Tests;
 
