@@ -1,5 +1,37 @@
 ﻿# Changelog
 
+## 5.0.0 - 2026-12-29
+
+Breaking release; see the README's "Migrating from 4.x" section.
+
+### Changed
+
+- Updated to Application Insights SDK 3.2.0 (OpenTelemetry-based) and retargeted to .NET 10.
+- Replaced the telemetry initialisers with OpenTelemetry enrichment; telemetry property names are unchanged.
+- Moved types to new namespaces: `Attributes`, `Claims`, `Extensions` and `Constants`.
+- `RedactionDictionary` is now internal.
+- Application Insights log levels are now set under `Logging:OpenTelemetry`.
+- Sampling is rate-limited to 5 traces per second by default.
+- Enrichment overwrites properties with the same name instead of throwing.
+
+### Added
+
+- Optional `configureOptions` parameter on `ConfigureApplicationInsights`, e.g. for Entra ID authentication.
+- When no connection string is configured, Application Insights is skipped and a warning is logged, instead of failing.
+
+### Removed
+
+- QuickPulse API key support (`ApplicationInsights:QuickPulseApiKey`, `APPINSIGHTS_QUICKPULSEAUTHAPIKEY`); use Entra ID authentication for Live Metrics.
+- `LogClaimsActionTelemetryInitialiser`, `LogRequestBodyActionTelemetryInitialiser`, `LogResponseBodyActionTelemetryInitialiser` and `HttpDependencyBodyCaptureTelemetryInitializer`.
+- Explicit `Microsoft.AspNetCore.Mvc*` 2.3.x and other redundant package references.
+
+### Fixed
+
+- HTTP dependency request and response bodies are now redacted.
+- Empty and non-JSON dependency bodies are skipped instead of throwing.
+- `AddActionResponseBodyTelemetry` now enables response body enrichment (it previously registered request body enrichment).
+- `IncludeClaims` now matches on claim type, as well as the user's name.
+
 ## 4.1.5 - 2026-11-23
 
 ### Changed
