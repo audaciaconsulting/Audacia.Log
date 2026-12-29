@@ -125,6 +125,33 @@ public class LogRequestBodyActionFilterAttributeTests
         }
     }
 
+    /// <summary>
+    /// <c>[LogFilter(DisableBodyContent = true)]</c> prevents action arguments being stored.
+    /// </summary>
+    [Test]
+    public async Task WhenUsingLogRequestBodyActionFilter_LogFilterDisablesBodyContent_DoesNotAddActionArgumentsAsync()
+    {
+        // Arrange
+        IOptions<LogActionFilterConfig> config = Options.Create(new LogActionFilterConfig());
+
+        var actionDescriptor = new ActionDescriptor
+        {
+            FilterDescriptors = [new(new LogFilterAttribute { DisableBodyContent = true }, FilterScope.Action)]
+        };
+
+        var filterAttribute = new LogRequestBodyActionFilterAttribute(config);
+
+        var context = GetExecutingContextWithActionArgs(actionDescriptor);
+
+        // Act
+        await filterAttribute.OnActionExecutionAsync(
+            context,
+            () => Task.FromResult(new ActionExecutedContext(context, [], Mock.Of<Controller>())));
+
+        // Assert
+        Assert.That(context.HttpContext.Items, Has.Count.EqualTo(0));
+    }
+
     private ActionExecutingContext GetExecutingContextWithActionArgs(ActionDescriptor? actionDescriptor = null)
     {
         var modelState = new ModelStateDictionary();

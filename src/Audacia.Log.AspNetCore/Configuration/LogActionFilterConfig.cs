@@ -5,7 +5,7 @@ using Audacia.Log.AspNetCore.Claims;
 namespace Audacia.Log.AspNetCore.Configuration;
 
 /// <summary>
-/// Allows the configuration of the <see cref="LogClaimsActionFilterAttribute "/> and <see cref="LogRequestBodyActionFilterAttribute "/> per request.
+/// Configures <see cref="LogClaimsActionFilterAttribute"/>, <see cref="LogRequestBodyActionFilterAttribute"/> and <see cref="LogResponseBodyActionFilterAttribute"/>.
 /// </summary>
 public sealed class LogActionFilterConfig
 {

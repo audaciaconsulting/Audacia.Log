@@ -4,7 +4,7 @@ using System.Security.Claims;
 namespace Audacia.Log.AspNetCore.Claims;
 
 /// <summary>
-/// Gets additional claims for Telemetry Initialisers.
+/// Provides additional claim-derived values for request telemetry.
 /// </summary>
 public interface IAdditionalClaimsTelemetryProvider
 {
@@ -12,6 +12,6 @@ public interface IAdditionalClaimsTelemetryProvider
     /// Gets additional claims.
     /// </summary>
     /// <param name="claims">User claims <see cref="Claim"/> collection.</param>
-    /// <returns>List of Tuples(Name,Data).</returns>
+    /// <returns>Values to add, keyed by <see cref="ClaimsData.Type"/>.</returns>
     List<ClaimsData> GetClaims(IEnumerable<Claim> claims);
 }
