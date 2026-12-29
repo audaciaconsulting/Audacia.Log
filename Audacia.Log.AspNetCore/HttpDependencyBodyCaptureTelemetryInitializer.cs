@@ -169,7 +169,7 @@ public class HttpDependencyBodyCaptureTelemetryInitializer : ITelemetryInitializ
 
     private RedactionDictionary? RedactBody(string body)
     {
-        var bodyObject = JsonSerializer.Deserialize<object>(body);
+        var bodyObject = JsonSerializer.Deserialize<object>(body) ?? new { };
 
         var bodyDictionary = new Dictionary<string, object> { { "Value", bodyObject } };
 
